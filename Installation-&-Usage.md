@@ -1,10 +1,9 @@
-This page will serve as setup instructions for running our program in Google Colab.
-
 # Supported hardware
-This section should describe the supported hardware this can run on (currently only in a browser, using Colab)
+Currently the only way to run this program is through Google Collab, any computer capable of opening a web browser will be able to run this code.
 
 # Installation
-This section should describe how to load `GoogleColabTPU.ipynb` into Colab, setup with Drive, etc.
+To begin, first open a new Google Colab page, sign into github, and select "GoogleColabTPU.ipynb"
+![](https://drive.google.com/file/d/1ldTtNEBeYkJDUtMDwWSWlik-3XceGMNP/view?usp=sharing)
 
 # Usage
 This section should provide some examples of how to use the program, i.e. change the default settings, provide advanced arguments, etc
