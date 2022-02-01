@@ -40,29 +40,34 @@ Then:
 
  # Configuration
 
-ID:
+### ID:
 
-prime_ID: Enter your prime ID
-computer_name: Enter your computer name
+prime_ID -- Enter your prime ID
 
-TPU:
+computer_name -- Enter your computer name
 
-TPU_type_of_work: Select what kind of CPU work you want
-TPU_prp_proof_power: Choose what power you want proof of
-TPU_proof_certification_work: check the box if you want to create certification of work
+### TPU:
 
-CPU:
+TPU_type_of_work -- Select what kind of CPU work you want
 
-CPU_type_of_work: Select what kind of CPU work you want
-CPU_prp_proof_power: Choose what power you want proof of
-CPU_proof_certification_work: check the box if you want to create certification of work
+TPU_prp_proof_power -- Choose what power you want proof of
 
-General:
+TPU_proof_certification_work -- check the box if you want to create certification of work
 
-computer_number: enter your computer number
+### CPU:
 
-output_type: Select if you want to output information for TPU, CPU, or both
+CPU_type_of_work -- Select what kind of CPU work you want
 
-local_time: Select your time zone
+CPU_prp_proof_power -- Choose what power you want proof of
 
-debug: Select if you want to enter debug mode, and if you want to debug for TPU or CPU
+CPU_proof_certification_work -- check the box if you want to create certification of work
+
+### General:
+
+computer_number -- enter your computer number
+
+output_type -- Select if you want to output information for TPU, CPU, or both
+
+local_time -- Select your time zone
+
+debug -- Select if you want to enter debug mode, and if you want to debug for TPU or CPU
