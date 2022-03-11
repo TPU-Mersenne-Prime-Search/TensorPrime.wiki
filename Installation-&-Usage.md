@@ -20,6 +20,27 @@ This repository contains two Jupyter Notebooks, a “CPU” only notebook (Googl
   far left, click “📁”, the “Mount Drive” folder button and select “CONNECT TO GOOGLE DRIVE”. Your Drive storage should automatically remount each time 
   you run the notebook(s). You may need to repeat this last part after a month. See the official video for a walkthrough.
 
+
+# Arguments
+ - -p, --prime Sets the seed for the mersenne prime, as the form 2^p - 1
+ - --siglen The signal length to use for the IBDWT
+ - -r --resume Resumes from the given save, ie "-r 0" resumes from the most recent save.
+
+# Settings
+General
+ - Directory
+Running settings
+ - Timestamps
+ - PrintIter
+ - SaveIter
+ - SaveCount
+ - SaveCleanup
+ - GECEnabled
+ - GECIter
+Network settings
+ - UsePrimenet
+
+
 Alternative Method:
 
 * If Running the GPU notebook, you must enable the GPU runtime. On the upper left, click “Runtime” → “Change runtime type”, under “Hardware accelerator” 
