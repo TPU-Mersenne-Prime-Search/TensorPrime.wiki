@@ -48,6 +48,7 @@ Then:
 # Settings
 General
  - Directory
+
 Running settings
  - Timestamps
  - PrintIter
@@ -56,6 +57,7 @@ Running settings
  - SaveCleanup
  - GECEnabled
  - GECIter
+
 Network settings
  - UsePrimenet
 
