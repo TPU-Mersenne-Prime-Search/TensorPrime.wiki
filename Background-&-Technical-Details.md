@@ -1,25 +1,28 @@
-This page should cover some of the math behind what we're doing and how we were able to adapt a Mersenne prime search algorithm to run on a TPU.
+# TPU Architecture
+The workhorse behind the TPU is a 128x128 [systolic array](https://en.wikipedia.org/wiki/Systolic_array) which performs matrix multiply-accumulate operations on input data. While data is fed into and stored in the TPU in float32 format, the MXU converts into and performs calculations in [bfloat16](https://en.wikipedia.org/wiki/Bfloat16_floating-point_format), which offers the same range of values as float32 at a reduced precision. This is advantageous for machine learning, where the reduced precision does not significantly harm the acuracy of models, and in some case even reduces overfitting. However, this becomes a problem for algorithms such as the Probable Prime Test, which relies on high precision in the Fast Fourier Transform to prevent roundoff errors in floating point math. Near-float32 precision can be achieved on the TPU by running each bfloat16 calculation thrice, however this comes at a significant performance penalty (some sources claim up to an 8x slowdown when going from bfloat16 to float32).
 
-# Math Background
-This section should briefly describe the math behind the program (PRP test, algorithmic complexity of squaring a large number & modulus, complexity speedup from FFT)
+The low precision of bfloat16 presented significant challenges when running our program on the TPU. While we were able to successfully test known prime numbers with exponents well over a million on the GPU and CPU (we suspect the CPU/GPU could go much higher, these were just a sanity check), we were unable to generate correct results for known Mersenne primes larger than `2^4423 - 1`. This appears to be a limitation of the hardware as opposed to a software bug, as running the same code in Google Colab with the GPU runtime selected returned correct results.
 
+# Implementation
+
+Google does not sell TPUs directly to consumers, and instead provides access via their cloud computing services. [Google Colab](colab.research.google.com/) offers free access to these devices for anyone with a Google account, so for accessibility we chose to implement our program to work through Google Colab. The only language easily available for working with Colab TPUs is Python, thus the language was chosen for our implementation. We used the [JAX](https://github.com/google/jax) library which uses [XLA](https://www.tensorflow.org/xla) to JIT compile NumPy programs which can be run on hardware accelerators such as the TPU. While Tensorflow and PyTorch also offer TPU support, JAX's NumPy interface made it easy to write expressive code in a way many members of the team with NumPy experience were already familiar with.
+
+Our Probable Prime Test implementation employs the [Irrational Base Discrete Weighted Transform](http://www.faginfamily.net/barry/Papers/Discrete%20Weighted%20Transforms.pdf) developed by Richard Crandall and Barry Fagin, which is currently the standard for Mersenne prime search programs. Currently the performance of the program is poor, even compared to relatively naive, CPU-based implementations of PRP. Due to issues with the precision of the TPU we spent significantly more time debugging our program than we anticipated, which left little time for optimization.
+
+# Limitations
+
+
+
+# Future Improvements
+
+There is a lot of potential room for improvement here as we did not get to implement all of the optimizations we had hoped. Below are the primary optimizations that we believe would yield the highest performance and viability gains.
+
+## Parallelization to all TPU Devices
+Currently TensorPrime runs on a single TPU device, however a Colab instance offers 8 TPU devices to the user. Parallelizing our program to run on all available TPUs instead of a single device could likely result in a significant speedup if implemented correctly. This ended up 
+
+### Custom FFT Implementation
+
+## 64-bit Data Types
 # Tensor Processing Unit
 
-### Info
-A Tensor Processing Unit (TPU) is an application specific integrated circuit (ASIC) developed by Google that was specifically designed for accelerating the deep learning training and inference processes in the cloud. More information regarding the TPU can be found [here](https://arxiv.org/abs/1704.04760). The high performance in matrix oriented computation is achieved via matrix aware hardware design and maximal throughput scheduling. For our purposes the TPU can be used to accelerate large matrix and vector computations or single digit computations for example calculating ***S*<sup>2</sup>** and **2<sup>*p*</sup> - 1** in the PRP (Probable Prime) Test.
 
-### Architectural Limitations
-TPU's are limited in their computing capability. This is primarily because of the trade of between generality and specialization. Whereas a CPU is a general purpose computational unit, the TPU is a matrix oriented, minimal latency, maximal throughput architecture. This tradeoff evidences itself in many ways: decreased precision in (floating point or integer) arithmetic, sparsely accessing memory which it is not optimized for, or the limited instructions that the TPU can utilize. Specifically, the TPU has two primary matrix instructions (as of [2017](https://arxiv.org/abs/1704.04760)) 1) multiply accumulate, 2) activation. Others are dedicated to server side housekeeping and memory operations. In total, there are 12 instructions. Specific behaviors are achieved by the XLA compiler, which creates a strategic graph to compose operations together such that they implement many of the operations practitioners have come to expect (e.g. RNN can be emulated without a loop by "unrolling" the loop into a maximum of some N loop frames)
-
-Concretely, these limitations imply two major shortfalls. 1) carry operations cannot be achieved on TPU architecture (if they can it will be exceedingly inefficient, beneath that of a CPU) 2) precision errors necessitate longer signal lengths to account for the TPU's decreased representational capacity. Furthermore, the precision of primitive data types constitutes a trade off in speed (i.e. it exists on the pareto efficiency curve): greater precision decreases throughput and can slow down computations by 4x.
-
-In contrast, GPUs achieve their great performance by their hierarchical design of computational units (the most "atomic" of which are termed "cores" and contain their own ALU, and map to a "thread"). Since their cores contain ALU, they maintain the generality practitioners have come to expect from a CPU, only in a SIMD, vectorized context. This also means one can easily parallelize their CPU code to GPU (since all requisite instructions to perform general purpose computation are implemented). Moreover, the hierarchical design lends itself nicely to data sharing between threads (organized in "blocks"). This enables efficient carry operations to be performed with some clever design and runtime synchronizations. However, the TPU does not have such granular access to computation, as its design does not even have a way to implement this. Instead, a weight matrix (or matrices) linearly transforms an input vector or matrix, and generally passes this transformation through a nonlinearity. Since this is its primary use case, general purpose computation does not exist on a TPU, but can be approached (but not achieved) via clever compositions of XLA instructions.
-
-## Precision Issues
-Due to the implementation of jax on a TPU we are only able to specify the precision of calculations in certain jax functions(matmul, dot, einsum, etc) using the precision argument within these functions to change their precision from DEFAULT(Mixed bfloat16), HIGH(Multiple MXU passes), and HIGHEST(Multiple MXU passes to achieve float32 precision). However the list of compatible functions does not include the relevant functions used in our FFT algorithm. So we are limited to the default type the TPU uses which is the bfloat16 type that was designed and optimized for use with the TPU able to represent the same range of numbers as 32-bit floats but with less precision for a speed up in performance. This means that we are limited with the precision of our TPU calculations that they must be compensated elsewhere to ensure correctness of the program.
-
-### Features
-We are able to utilize the computational power of TPU's by using [JAX](https://jax.readthedocs.io/en/latest/notebooks/quickstart.html) which is the open-source software library we use that has built-in support for TPU access so we can send the computation we want preformed and receive the result back from the TPU.
-
-# Next Steps
-This section should describe the things that weren't core deliverables for Capstone but are the next optimizations we'd make if we had more time (so others can continue our work). This section should be written last at the end of the term.
