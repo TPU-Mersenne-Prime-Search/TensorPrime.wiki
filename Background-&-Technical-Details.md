@@ -10,7 +10,9 @@ Our Probable Prime Test implementation employs the [Irrational Base Discrete Wei
 ## Performance
 On the TPU the highest exponent we have been able to test runs on average 15 ms/iteration of the PRP loop. Performance compared to other state-of-the-art programs such as cudaLucas and gpuOwl have is poor as they benefit from significant performance optimizations we were not able to implement due to time constraints, as well as limitations imposed by the LAX library.
 
-Runtime on the GPU scales significantly faster than then TPU. However, the TPU has significantly more overhead during the setup phase, and thus takes much longer to 
+![performance_tpuvsgpu](https://user-images.githubusercontent.com/9190155/158121152-9959de0c-6767-48e1-98fa-8a1bb7b5f052.png)
+
+While the TPU appears to have greater overhead during the setup and compilation phase of the program, it quickly overtakes the GPU in speed for the primes we have been able to successfully test.
 
 # Limitations
 
