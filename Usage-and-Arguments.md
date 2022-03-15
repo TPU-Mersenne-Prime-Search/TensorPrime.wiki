@@ -18,17 +18,20 @@ This repository contains a Jupyter Notebooks (BootstrapTensorPrime.ipynb) which 
  - -r --resume Resumes from the given save, ie "-r 0" resumes from the most recent save.
 
 # Settings
+Settings values are written as T F for true or false, and integers are parsed when ending in i, ie "100i"
+All other values are stored as a string.
+
 General
- - Directory
+ - Directory - currently unused
 
 Running settings
- - Timestamps
- - PrintIter
- - SaveIter
- - SaveCount
- - SaveCleanup
- - GECEnabled
- - GECIter
+ - Timestamps - T/F, Print status updates
+ - PrintIter - int, iterations between prints
+ - SaveIter - int, iterations between backup saves
+ - SaveCount - int, quantity of saves to store
+ - SaveCleanup - T/F, clear saves after completing a prime check
+ - GECEnabled - T/F, enable Gerbicz error checking
+ - GECIter - int, iterations to calculate Gerbicz error checks
 
 Network settings
- - UsePrimenet
+ - UsePrimenet - T/F, currently unused
