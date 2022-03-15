@@ -4,3 +4,17 @@ This program was developed as part of a two-term senior capstone project at Port
 
 
 See [Usage and Arguments](Usage-and-Arguments) for setup instructions, and [Background & Technical Details](Background-&-Technical-Details) for information about the implementation of the program.
+
+# Results and Next Steps
+This project was somewhat experimentational in that there is not to our knowledge an existing TPU-based Mersenne prime search program, nor are any of the existing programs written in Python/JAX. Here are some of the conclusions we've drawn from the implementation of this program and what further work might be done on the project.
+
+### Viability
+Currently the program is unable to check meaningfully large exponents for the following reasons, which are listed along with the required remedies for each below.
+* Precision issues pertaining to the fast fourier transform - while there is a config setting in JAX to force matrix multiply operations to a specific precision by default, the `jax.numpy.fft.fft()` function which our program uses currently seems to ignore this setting. This is the main cause of the limited range of exponents which TensorPrime can check.
+* Precision issues pertaining to lack of 64-bit support on Google Colab - this support is not something that is currently planned to be added, and according to feedback on [this issue](https://github.com/google/jax/issues/9862), while changing Google Colab to use the new "Cloud TPU VM architecture" is something that would fix the issue, there is no timeline for this change.
+* Due to issues encountered with the precision of the TPU, many performance optimizations were tabled in favor of debugging and ensuring the correctness of our program. The next steps for optimization are discussed in the [Background & Technical Details](Background-&-Technical-Details) section, and will likely be necessary to make the program competatively performant comapred to existing programs.
+
+Overall our results indicate that it is probably not practical at this time to use the TPU for wavefront exponent testing as is done with existing programs such as cudaLucas and MPrime. While it is possible Google Cloud may offer 64-bit support this is untested at this time. 
+
+### Future work
+It is unlikely that a future Capstone team would be able to make significant progress to improve the viability of the program on Google Colab given the lack of planned support for 64-bit data types and the inability to perform even `tensorfloat32`/`bfloat16_3x` computations on the TPU using the builtin FFT functions provided by JAX. Some work could be done to improve the speed and efficiency of the program, but given the difficulty of our team in ramping up on the prerequisite math it may not be reasonable to expect this kind of work from CS undergraduates in two terms. Work would include an overhaul of the IBDWT code to support device-level parallelization, which would require a manual reimplementation of the Fast Fourier Transform. For these reasons, future work on this project should probably resume when the data type issues have been resolved by Google, after which point incremental optimizations would be the next steps to take on this project.
